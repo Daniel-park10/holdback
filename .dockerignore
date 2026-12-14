@@ -1,0 +1,9 @@
+.git
+bin
+dist
+*.db*
+.env
+web/node_modules
+web/*.tsbuildinfo
+internal/server/ui/assets
+internal/server/ui/index.html

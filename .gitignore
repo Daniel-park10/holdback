@@ -1,0 +1,16 @@
+# Build output
+/bin/
+/dist/
+*.exe
+
+# Dashboard build, embedded into the binary by `make web`
+/internal/server/ui/*
+!/internal/server/ui/.gitkeep
+/web/node_modules/
+/web/*.tsbuildinfo
+
+# Local data
+*.db
+*.db-shm
+*.db-wal
+.env

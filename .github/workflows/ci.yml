@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: web
+      - run: npm run lint
+        working-directory: web
+      - run: npm test
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dashboard
+          path: internal/server/ui
+          include-hidden-files: true
+
+  go:
+    needs: web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/download-artifact@v4
+        with:
+          name: dashboard
+          path: internal/server/ui
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
+      - run: go vet ./...
+      - run: go test -race -count=1 ./...
+      - run: CGO_ENABLED=0 go build -trimpath -o bin/holdback ./cmd/holdback
+
+  docker:
+    needs: go
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t holdback:ci .
+      - name: Smoke test
+        run: |
+          docker run -d --name hb -p 8080:8080 -e HOLDBACK_ADMIN_TOKEN=ci-token-0123456789 holdback:ci
+          for i in $(seq 1 20); do curl -fs localhost:8080/readyz && break; sleep 1; done
+          curl -fs localhost:8080/healthz
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/api/policy)" = 401
+          curl -fs -H 'Authorization: Bearer ci-token-0123456789' localhost:8080/api/policy
+          curl -fs localhost:8080/ | grep -q '<div id="root">'
+          docker logs hb

@@ -1,0 +1,21 @@
+services:
+  holdback:
+    build: .
+    image: holdback:local
+    ports:
+      - "8080:8080"
+    environment:
+      # Generate one with: openssl rand -hex 24
+      HOLDBACK_ADMIN_TOKEN: ${HOLDBACK_ADMIN_TOKEN:?set HOLDBACK_ADMIN_TOKEN in .env}
+      HOLDBACK_PUBLIC_URL: ${HOLDBACK_PUBLIC_URL:-http://localhost:8080}
+    volumes:
+      - holdback-data:/data
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+
+volumes:
+  holdback-data:
