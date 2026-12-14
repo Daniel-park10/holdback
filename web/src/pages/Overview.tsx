@@ -9,7 +9,7 @@ export default function Overview({ onAuthError }: { onAuthError: () => void }) {
       <header className="page-header">
         <div>
           <h1>Overview</h1>
-          <p className="muted">What the firewall held back, and why.</p>
+          <p className="muted">Package versions that were held back and the reason for each.</p>
         </div>
         <button className="secondary" onClick={reload} disabled={loading}>
           Refresh

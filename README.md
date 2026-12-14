@@ -6,8 +6,9 @@ same packages with the risky versions taken out: releases that are only a few
 hours old, versions with a known malicious-package advisory, and npm versions
 that suddenly add an install script.
 
-It is a single Go binary with an embedded dashboard and a SQLite audit log. No
-client plugin, no agent and no account with a third party.
+It runs as one Go binary with the dashboard built in and a SQLite file for the
+audit log. Nothing has to be installed on developer machines, and it does not
+depend on any paid service.
 
 ![Overview page](docs/images/overview.png)
 
@@ -20,7 +21,7 @@ and developer laptops to pull it. The bad version is usually reported and
 pulled within hours to a few days, but by then it has already run on every
 machine that installed it in that window.
 
-Two cheap defences stop most of this:
+Two simple checks help a lot here:
 
 1. **Do not install a version the moment it is published.** A cooldown of a
    few days means the registry, security vendors and OSV get a chance to flag
@@ -47,9 +48,9 @@ one audit log.
 | Central policy and audit log | no | yes | yes | yes |
 | Self-hosted, no data leaves your network except upstream fetches | yes | varies | no | yes |
 
-SCA tools such as OpenSCA and MurphySec are good at telling you what is already
-in your lockfile. Holdback sits one step earlier and decides what can get into
-the lockfile in the first place. The two work well together.
+SCA tools such as OpenSCA and MurphySec scan what is already in your lockfile.
+Holdback works before that point and controls which versions can end up in the
+lockfile. You can use both.
 
 ## Features
 
@@ -100,6 +101,15 @@ HOLDBACK_ADMIN_TOKEN=$(openssl rand -hex 24) ./bin/holdback
 ```
 
 Open http://localhost:8080 and sign in with the admin token.
+
+### Deploying
+
+The repository has a `render.yaml`, so it can be deployed on Render as a
+Blueprint. Render builds the Dockerfile and generates `HOLDBACK_ADMIN_TOKEN`;
+you can copy it from the service's Environment tab. On the free plan the disk
+is not persistent, so the policy and audit log reset when the service restarts.
+For real use, attach a disk at `/data` or run the container anywhere you can
+mount a volume.
 
 ## Pointing clients at it
 
@@ -185,9 +195,8 @@ Every endpoint needs `Authorization: Bearer <HOLDBACK_ADMIN_TOKEN>`.
   still protect integrity end to end.
 - If OSV cannot be reached, the malicious check is skipped for that request
   and a warning is logged, but the cooldown still applies. A fresh malicious
-  release is caught by the cooldown, not by OSV, so this is the safer
-  failure mode for a proxy that CI depends on. OSV results are cached for an
-  hour.
+  release is caught by the cooldown, not by OSV, and failing open keeps CI
+  working when OSV is down. OSV results are cached for one hour.
 - The admin token is compared in constant time. The dashboard sends a strict
   Content Security Policy with no inline scripts or styles, and keeps the
   token in session storage, not in a cookie.

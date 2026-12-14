@@ -36,7 +36,8 @@ export default function Exemptions({ onAuthError }: { onAuthError: () => void })
         <div>
           <h1>Exemptions</h1>
           <p className="muted">
-            Let a release through that the policy would hold back, for example an urgent security fix. Use * for every version.
+            Allow a version that the policy would hold back, for example an urgent security fix. Leave the version empty or use *
+            to allow every version of the package.
           </p>
         </div>
       </header>
@@ -58,7 +59,7 @@ export default function Exemptions({ onAuthError }: { onAuthError: () => void })
         </label>
         <label className="grow">
           Note
-          <input value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} placeholder="Why this is safe" />
+          <input value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} placeholder="Reason" />
         </label>
         <button type="submit" disabled={busy || !form.package.trim()}>
           Add

@@ -22,7 +22,7 @@ export default function Decisions({ onAuthError }: { onAuthError: () => void }) 
       <header className="page-header">
         <div>
           <h1>Decisions</h1>
-          <p className="muted">Every version the firewall served or held back. Repeated requests are counted, not repeated.</p>
+          <p className="muted">One row per package version. Requests shows how many times it was asked for.</p>
         </div>
       </header>
       <div className="filters card">

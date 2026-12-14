@@ -23,7 +23,7 @@ export default function PolicyPage({ onAuthError }: { onAuthError: () => void })
     setSaveError('');
     try {
       setDraft(await api.savePolicy(draft));
-      setMessage('Saved. The new policy applies to the next request.');
+      setMessage('Policy saved. It is used from the next request.');
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) return onAuthError();
       setSaveError(err instanceof Error ? err.message : 'Save failed');
@@ -39,7 +39,7 @@ export default function PolicyPage({ onAuthError }: { onAuthError: () => void })
       <header className="page-header">
         <div>
           <h1>Policy</h1>
-          <p className="muted">Rules applied to every npm and PyPI version this server hands out.</p>
+          <p className="muted">These rules are checked for every npm and PyPI version that goes through this proxy.</p>
         </div>
       </header>
       <form className="card form" onSubmit={save}>
@@ -53,22 +53,23 @@ export default function PolicyPage({ onAuthError }: { onAuthError: () => void })
           onChange={(e) => setDraft({ ...draft, cooldown_hours: Number(e.target.value) })}
         />
         <p className="hint">
-          Versions younger than this are hidden. Malicious releases are usually reported and pulled within hours to a few days,
-          so a cooldown gives the registry and OSV time to react before your builds see them. Set 0 to turn it off.
+          A version published less than this many hours ago is hidden from clients. Bad releases are often reported and removed
+          within a few days, so waiting a little keeps them out of your builds. Use 0 to turn this off.
         </p>
 
-        <Toggle checked={draft.block_malicious} onChange={() => toggle('block_malicious')} label="Hold back versions with an OSV malicious-package advisory (MAL-)">
-          Looked up on osv.dev and cached for an hour. Exemptions never override this rule.
+        <Toggle checked={draft.block_malicious} onChange={() => toggle('block_malicious')} label="Hold back versions reported as malicious on OSV">
+          Checks osv.dev for MAL- advisories. Results are cached for one hour. An exemption cannot override this.
         </Toggle>
         <Toggle
           checked={draft.block_new_install_scripts}
           onChange={() => toggle('block_new_install_scripts')}
           label="Hold back npm versions that add an install script"
         >
-          A preinstall, install or postinstall script that the previous version did not have is how most npm attacks run code.
+          Applies when a version has a preinstall, install or postinstall script and the version before it did not. Many npm
+          attacks run their code this way.
         </Toggle>
         <Toggle checked={draft.block_deprecated} onChange={() => toggle('block_deprecated')} label="Hold back deprecated npm versions">
-          Off by default: many projects still depend on deprecated versions on purpose.
+          Off by default, because a lot of projects still use deprecated versions.
         </Toggle>
 
         {saveError && <p className="error">{saveError}</p>}

@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: holdback
+    runtime: docker
+    plan: free
+    healthCheckPath: /readyz
+    envVars:
+      # Render creates a random value; copy it from the service's Environment tab.
+      - key: HOLDBACK_ADMIN_TOKEN
+        generateValue: true

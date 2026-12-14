@@ -106,7 +106,7 @@ func (s *Store) Policy(ctx context.Context) (policy.Policy, error) {
 // SetPolicy saves p.
 func (s *Store) SetPolicy(ctx context.Context, p policy.Policy) error {
 	if p.CooldownHours < 0 || p.CooldownHours > 24*365 {
-		return errors.New("cooldown_hours must be between 0 and 8760")
+		return errors.New("cooldown must be between 0 and 8760 hours")
 	}
 	raw, err := json.Marshal(p)
 	if err != nil {
@@ -334,8 +334,15 @@ func (s *Store) AddExemption(ctx context.Context, e Exemption) (Exemption, error
 	default:
 		return e, errors.New(`ecosystem must be "npm" or "PyPI"`)
 	}
-	if e.Package == "" || len(e.Package) > 214 || len(e.Version) > 128 || len(e.Note) > 500 {
-		return e, errors.New("package is required; package, version or note is too long")
+	switch {
+	case e.Package == "":
+		return e, errors.New("package name is required")
+	case len(e.Package) > 214:
+		return e, errors.New("package name is longer than 214 characters")
+	case len(e.Version) > 128:
+		return e, errors.New("version is longer than 128 characters")
+	case len(e.Note) > 500:
+		return e, errors.New("note is longer than 500 characters")
 	}
 	e.Package = policy.NormalizeName(e.Ecosystem, e.Package)
 	e.CreatedAt = now()

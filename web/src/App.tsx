@@ -87,7 +87,7 @@ function Login({ onLogin }: { onLogin: () => void }) {
     <div className="login">
       <form onSubmit={submit} className="card">
         <h1>Holdback</h1>
-        <p className="muted">Package firewall for npm and PyPI. Sign in with the admin token.</p>
+        <p className="muted">Package firewall for npm and PyPI. Enter the admin token to open the dashboard.</p>
         <label htmlFor="token">Admin token</label>
         <input id="token" type="password" autoComplete="off" value={token} onChange={(e) => setValue(e.target.value)} required />
         {error && <p className="error">{error}</p>}
