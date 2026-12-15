@@ -10,6 +10,9 @@ same packages, minus the versions your policy does not trust yet:
 
 It runs as a single Go binary with a built-in dashboard and a SQLite audit log.
 
+Demo: https://holdback.onrender.com (free instance, the first request after a
+quiet period can take up to a minute)
+
 ![Overview page](docs/images/overview.png)
 
 ## Why
